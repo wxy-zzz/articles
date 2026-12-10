@@ -124,7 +124,16 @@ flowchart TB
 
     before ==> after
 
-    classDef note fill:none,stroke:none
+    classDef note fill:none,stroke:none,color:#303733
+    classDef official fill:#d3f2de,stroke:#0a965b,color:#303733
+    classDef free fill:#ffffff,stroke:#aab0ac,color:#303733
+    class a0,a1 official
+    class ws0,b0,c0,b1,c1,d1 free
+    style before fill:#f7f8f7,stroke:#c8ccc9,color:#303733
+    style after fill:#f7f8f7,stroke:#c8ccc9,color:#303733
+    style prd fill:#e9f8ee,stroke:#0a965b,color:#303733
+    style stg fill:#ffffff,stroke:#aab0ac,color:#303733,stroke-dasharray:4 3
+    linkStyle default stroke:#686f6a
 ```
 
 :::message
