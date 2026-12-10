@@ -23,6 +23,7 @@ publication_name: "ivry"
 
 導入時には BigQuery から Databricks への移行をスムーズに進めることが最優先だったので、Databricks の基本的な機能は社員に広く公開していました。
 
+- （前提として）社員がアクセスできるのは分析に使ってよいデータだけ
 - [ダッシュボード](https://docs.databricks.com/aws/en/dashboards/)は誰でも自由に作ってよい
 - [Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/) も自由に作ってよい
 - 社員が集計したデータを一時的に置いておける場所も用意
