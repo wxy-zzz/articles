@@ -109,10 +109,12 @@ flowchart TB
 
     subgraph after["移行後"]
         direction TB
-        subgraph prd["prd ワークスペース（既存）<br/>社員は Consumer access で閲覧・利用のみ"]
+        subgraph prd["prd ワークスペース（既存）"]
+            p0["社員は Consumer access で閲覧・利用のみ"]:::note
             a1["公式ダッシュボード / metric view / Apps<br/>（原則コード管理）"]
         end
-        subgraph stg["stg ワークスペース（新設）<br/>全社員が自由に利用"]
+        subgraph stg["stg ワークスペース（新設）"]
+            s0["全社員が自由に利用"]:::note
             b1["社員が作るダッシュボード / Apps / ジョブ"]
             c1["一時データ置き場"]
             d1["prd 用 dbt の開発環境"]
@@ -121,6 +123,8 @@ flowchart TB
     end
 
     before ==> after
+
+    classDef note fill:none,stroke:none
 ```
 
 :::message
