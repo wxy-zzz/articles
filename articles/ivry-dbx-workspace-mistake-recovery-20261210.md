@@ -8,7 +8,7 @@ published_at: 2026-12-10 12:00
 publication_name: "ivry"
 ---
 
-[IVRy](https://ivry.jp/corporate/) のアナリティクスエンジニアの [和田](https://note.com/wxy_zzz/n/nd1e905d15842) です。IVRy では 2025 年 7 月に社内データ基盤を BigQuery から [Databricks](https://www.databricks.com/jp) に移行しました（移行の背景は [こちらの資料](https://speakerdeck.com/ivry_presentationmaterials/chi-lian-wa-cang-ku-mian-qiang-hui-databrickswoxuan-ndali-you-to-jue-zan-zhen-tuzhi-zhong-nodetaji-pan-yi-xing-ti-yan-ji) などをご覧ください！）。本記事では、1 年半前の意思決定の負債を返すために直近で行った、ワークスペースの分離について紹介します。
+[IVRy](https://ivry.jp/corporate/) のアナリティクスエンジニアの [和田](https://note.com/wxy_zzz/n/nd1e905d15842) です。IVRy では 2025 年 7 月に社内データ基盤を BigQuery から [Databricks](https://www.databricks.com/jp) に移行しました（移行の背景は [こちらの資料](https://speakerdeck.com/ivry_presentationmaterials/chi-lian-wa-cang-ku-mian-qiang-hui-databrickswoxuan-ndali-you-to-jue-zan-zhen-tuzhi-zhong-nodetaji-pan-yi-xing-ti-yan-ji) などをご覧ください！）。本記事では、1 年半前の意思決定の負債を返すために直近で行った、環境（ワークスペース）の分離について紹介します。
 
 ## 忙しい人のためのまとめ
 
@@ -34,13 +34,13 @@ publication_name: "ivry"
 
 データの利用は「その場限りのアドホックな分析」と「定常的に見るもの」に明確に分かれるわけではありません。アドホックのつもりで作ったものがそのままズルズルと使われ続ける、というのはあるあるです。最初から線を引くのは難しいので、まずは許可する範囲を大きく取っておきたいと考えました。
 
-加えて、当時は「BigQuery ではできたのに、Databricks ではできない」ということをなるべく減らしたい時期でもありました。一時データ置き場のようなものを許容したのはそのためです。
+加えて、当時は「BigQuery ではできたのに、Databricks ではできない」ということをなるべく減らしたい時期でもありました。そのため、一時データ置き場も許容する判断をしています。
 
 ### 理由 2: ダッシュボードや Genie のスコープで、信頼レベルの分類ができるだろう
 
-Genie は自然言語でデータに質問できる Databricks の AI 機能です。当時の Genie（Genie Space）がアクセスできるのは、スペースに設定したデータや、ダッシュボードに登録されたデータだけでした。Genie への問い合わせは、そのスペースやダッシュボードのスコープに閉じていたわけです。
+Genie は自然言語でデータに質問できる Databricks の AI 機能です。当時の Genie（Genie Space）がアクセスできるのは、スペースに設定したデータやダッシュボードに登録されたデータだけでした。Genie への問い合わせは、そのスペースやダッシュボードのスコープに閉じていたわけです。
 
-であれば、公式のものと野良のもの（コード管理されていないデータリソース）が同じワークスペースに混じっていても、「どのスペースを使うか」で信頼性のレベルを分けられます。公式のダッシュボードの裏にあるデータパイプラインの信頼性さえ高ければ、それに紐づく Genie の回答の信頼性もある程度担保できる。誰かが試しに作ったダッシュボードや一時的なデータが隣に転がっていても、公式のものを使っている限りは影響がない、という考えでした。
+この状態であれば、公式のものと野良のもの（コード管理されていないデータリソース）が同じワークスペースに混じっていても、「どのスペースを使うか」で信頼性のレベルを分けられます。公式のダッシュボードの裏にあるデータパイプラインの信頼性さえ高ければ、それに紐づく Genie の回答の信頼性もある程度担保できる。誰かが試しに作ったダッシュボードや一時的なデータが隣に転がっていても、公式のものを使っている限りは影響がない、という考えでした。
 
 実際、最初はこれで問題ありませんでした。（当時のブログ: [AI でデータ分析！Databricks Genie の活用事例](https://zenn.dev/ivry/articles/ivry-ai-blog-relay-databricks-genie-20250924) ）
 
@@ -52,7 +52,7 @@ Genie は自然言語でデータに質問できる Databricks の AI 機能で�
 
 [Genie One](https://docs.databricks.com/aws/ja/genie-one/) （旧 Databricks One）はビジネスユーザ向けのシンプルな UI で、Databricks の入口となる AI 機能です。ダッシュボード・[Genie Agent](https://docs.databricks.com/aws/en/genie-agents/)（旧 Genie Space）・Apps・テーブルを 1 か所でまとめて扱えるのですが、これによって「閉じられたスコープで信頼レベルを担保」という想定が崩れます。野良のダッシュボードや一時置き場のデータも、同じワークスペースにあれば参照候補になってしまいます。
 
-この発表を受けて、データチームで Genie One を検証してみると、野良ダッシュボードから値を引いてくる場合があることがわかりました。質問した人から見れば、それが公式の数字なのか、誰かが試しに作った数字なのかは区別がつきません。このままではいずれ困る可能性があります。
+この発表を受けてデータチームで Genie One を検証してみると、野良ダッシュボードから値を引いてくる場合があることがわかりました。質問した人から見れば、それが公式の数字なのか誰かが試しに作った数字なのかは区別がつきません。このままではいずれ困る可能性があります。
 
 ### 2. ダッシュボードは、既定では公開者の権限で共有される
 
